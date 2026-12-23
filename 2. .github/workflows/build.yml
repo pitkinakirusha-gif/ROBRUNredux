@@ -1,0 +1,56 @@
+name: build
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Publish single-file exe
+        run: >
+          dotnet publish ROBRUNRedux.csproj
+          -c Release
+          -r win-x64
+          --self-contained true
+          -p:PublishSingleFile=true
+          -p:EnableCompressionInSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:DebugType=None
+          -p:DebugSymbols=false
+          -o publish
+
+      - name: Record first 16 seconds preview
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $exe = Join-Path (Get-Location) "publish\ROBRUNRedux.exe"
+          if (Test-Path $exe) {
+            $p = Start-Process -FilePath $exe -PassThru
+            Start-Sleep -Seconds 1
+            try {
+              ffmpeg -y -f gdigrab -framerate 30 -t 16 -i desktop -c:v libx264 -pix_fmt yuv420p "publish\preview_16s.mp4"
+            } catch {
+              Write-Host "ffmpeg capture failed: $_"
+            }
+            if (!$p.HasExited) { Stop-Process -Id $p.Id -Force }
+          }
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ROBRUNRedux-win-x64
+          path: publish
+          if-no-files-found: error
