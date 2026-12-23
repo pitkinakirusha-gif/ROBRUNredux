@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <ApplicationManifest Condition="Exists('app.manifest')">app.manifest</ApplicationManifest>
+    <AssemblyName>ROBRUNRedux</AssemblyName>
+    <RootNamespace>ROBRUNRedux</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NAudio" Version="2.2.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="file_00000000802482468db58ebf3a78cf59.png" Condition="Exists('file_00000000802482468db58ebf3a78cf59.png')" />
+    <Resource Include="cbb8fe124aaeb78.mp3" Condition="Exists('cbb8fe124aaeb78.mp3')" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="file_00000000802482468db58ebf3a78cf59.png" Condition="Exists('file_00000000802482468db58ebf3a78cf59.png')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="cbb8fe124aaeb78.mp3" Condition="Exists('cbb8fe124aaeb78.mp3')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+</Project>
